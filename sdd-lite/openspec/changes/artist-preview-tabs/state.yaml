@@ -8,7 +8,7 @@ complexity_assessment:
   confidence: high
   recorded_at: '2026-12-27T13:12:57Z'
 lifecycle_status: planning
-current_stage: sddl-design
+current_stage: sddl-plan
 stages:
   sddl-deep-explorer:
     status: pending
@@ -25,7 +25,9 @@ stages:
     completed_at: '2026-12-27T13:36:55Z'
     last_updated_at: '2026-12-27T13:36:55Z'
   sddl-plan:
-    status: pending
+    status: completed
+    completed_at: '2026-12-27T13:41:13Z'
+    last_updated_at: '2026-12-27T13:41:13Z'
   sddl-executor:
     status: pending
   sddl-qa-review:
@@ -118,6 +120,41 @@ checkpoints:
     selected_option_id: approve
     responded_at: '2026-12-27T13:40:17Z'
   resolved_at: '2026-12-27T13:40:17Z'
+- id: cp-plan-validation
+  type: phase_validation
+  stage: sddl-plan
+  summary: 'plan.md written: 2 code stages (behavior with specs, then e2e and contract docs) followed
+    by final QA. Next: approval of stage S1.'
+  question: Approve the plan and continue to the S1 approval?
+  options:
+  - id: approve
+    label: Approve and continue
+    description: Ask for stage_approval of S1.
+    recommended: true
+  - id: revise
+    label: Revise this phase
+    description: Update plan.md.
+  - id: stop
+    label: Stop
+    description: Pause the change.
+  free_input_allowed: true
+  created_at: '2026-12-27T13:41:13Z'
+  response:
+    selected_option_id: approve
+    responded_at: '2026-12-27T14:21:02Z'
+  resolved_at: '2026-12-27T14:21:02Z'
+- id: cp-stage-s1-approval
+  type: stage_approval
+  stage: sddl-executor
+  summary: 'S1 approved by the user: repository method, service mapping, response schema and 2 spec files.
+    Touches code; full CI command list afterwards.'
+  question: Approve execution stage S1?
+  free_input_allowed: true
+  response:
+    selected_option_id: approve
+    responded_at: '2026-12-27T14:21:02Z'
+  created_at: '2026-12-27T14:21:02Z'
+  resolved_at: '2026-12-27T14:21:02Z'
 decisions:
 - id: dec-order
   checkpoint_id: cp-scope-approval
@@ -155,7 +192,7 @@ open_risks:
   summary: CI runs only two e2e files; the design places every automated criterion in specs that CI runs.
 next_action:
   kind: run_stage
-  target: sddl-plan
-  summary: Design approved by the user; run sddl-plan.
+  target: sddl-executor
+  summary: Plan approved by the user; run sddl-executor for S1.
 created_at: '2026-12-27T13:12:57Z'
-updated_at: '2026-12-27T13:40:17Z'
+updated_at: '2026-12-27T14:21:02Z'
