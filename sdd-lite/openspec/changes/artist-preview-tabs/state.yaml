@@ -8,7 +8,7 @@ complexity_assessment:
   confidence: high
   recorded_at: '2026-12-27T13:12:57Z'
 lifecycle_status: planning
-current_stage: sddl-spec
+current_stage: sddl-design
 stages:
   sddl-deep-explorer:
     status: pending
@@ -21,7 +21,9 @@ stages:
     completed_at: '2026-12-27T13:25:07Z'
     last_updated_at: '2026-12-27T13:25:07Z'
   sddl-design:
-    status: pending
+    status: completed
+    completed_at: '2026-12-27T13:36:55Z'
+    last_updated_at: '2026-12-27T13:36:55Z'
   sddl-plan:
     status: pending
   sddl-executor:
@@ -93,6 +95,29 @@ checkpoints:
     selected_option_id: approve
     responded_at: '2026-12-27T13:34:19Z'
   resolved_at: '2026-12-27T13:34:19Z'
+- id: cp-design-validation
+  type: phase_validation
+  stage: sddl-design
+  summary: 'design.md written: new SongRepository batch method, nested Prisma select with take 2, and
+    enums in the response schema. Next phase: sddl-plan.'
+  question: Approve the design and continue with sddl-plan?
+  options:
+  - id: approve
+    label: Approve and continue
+    description: Run sddl-plan.
+    recommended: true
+  - id: revise
+    label: Revise this phase
+    description: Update design.md, for example to choose another alternative.
+  - id: stop
+    label: Stop
+    description: Pause the change.
+  free_input_allowed: true
+  created_at: '2026-12-27T13:36:55Z'
+  response:
+    selected_option_id: approve
+    responded_at: '2026-12-27T13:40:17Z'
+  resolved_at: '2026-12-27T13:40:17Z'
 decisions:
 - id: dec-order
   checkpoint_id: cp-scope-approval
@@ -115,9 +140,9 @@ decisions:
   recorded_at: '2026-12-27T13:12:57Z'
 open_risks:
 - id: risk-preview-transfer
-  severity: medium
-  summary: A nested read with take 2 is limited in memory by Prisma 7.7, so it transfers every published
-    tab (small columns) of the artist; design chooses the query strategy.
+  severity: low
+  summary: The chosen nested read transfers every eligible tab (3 small columns) of the artist. Measured
+    at 23.1 ms for 6000 rows; raw SQL remains the alternative if artists grow far beyond that.
 - id: risk-slug-collision
   severity: low
   summary: 'Pre-existing and out of scope: artists sharing a song slug can make /songs/{slug} show another
@@ -127,10 +152,10 @@ open_risks:
   summary: Merging to main deploys to production.
 - id: risk-ci-coverage
   severity: low
-  summary: CI runs only two e2e files; real-database criteria need specs that pnpm run test executes.
+  summary: CI runs only two e2e files; the design places every automated criterion in specs that CI runs.
 next_action:
   kind: run_stage
-  target: sddl-design
-  summary: Spec approved by the user; run sddl-design.
+  target: sddl-plan
+  summary: Design approved by the user; run sddl-plan.
 created_at: '2026-12-27T13:12:57Z'
-updated_at: '2026-12-27T13:34:19Z'
+updated_at: '2026-12-27T13:40:17Z'
