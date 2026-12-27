@@ -1,10 +1,14 @@
-sdd-lite
 node_modules
 dist
 
-.claude
+.claude/*
+!.claude/agents/
+.claude/agents/*
+!.claude/agents/sddl-*
+!.claude/skills/
+.claude/skills/*
+!.claude/skills/sddl-*
 .agents
-sdd-lite/
 
 .env
 .env.production
