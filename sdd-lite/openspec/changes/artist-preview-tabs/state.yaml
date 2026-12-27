@@ -8,7 +8,7 @@ complexity_assessment:
   confidence: high
   recorded_at: '2026-12-27T13:12:57Z'
 lifecycle_status: planning
-current_stage: sddl-proposal
+current_stage: sddl-spec
 stages:
   sddl-deep-explorer:
     status: pending
@@ -17,7 +17,9 @@ stages:
     completed_at: '2026-12-27T13:12:57Z'
     last_updated_at: '2026-12-27T13:12:57Z'
   sddl-spec:
-    status: pending
+    status: completed
+    completed_at: '2026-12-27T13:25:07Z'
+    last_updated_at: '2026-12-27T13:25:07Z'
   sddl-design:
     status: pending
   sddl-plan:
@@ -68,6 +70,29 @@ checkpoints:
     selected_option_id: approve
     responded_at: '2026-12-27T13:23:20Z'
   resolved_at: '2026-12-27T13:23:20Z'
+- id: cp-spec-validation
+  type: phase_validation
+  stage: sddl-spec
+  summary: 'spec.md written: firm scope and 14 acceptance criteria for previewTabs. Three technical questions
+    are left for design. Next phase: sddl-design.'
+  question: Approve the spec and continue with sddl-design?
+  options:
+  - id: approve
+    label: Approve and continue
+    description: Run sddl-design.
+    recommended: true
+  - id: revise
+    label: Revise this phase
+    description: Update spec.md.
+  - id: stop
+    label: Stop
+    description: Pause the change.
+  free_input_allowed: true
+  created_at: '2026-12-27T13:25:07Z'
+  response:
+    selected_option_id: approve
+    responded_at: '2026-12-27T13:34:19Z'
+  resolved_at: '2026-12-27T13:34:19Z'
 decisions:
 - id: dec-order
   checkpoint_id: cp-scope-approval
@@ -100,9 +125,12 @@ open_risks:
 - id: risk-prod-deploy
   severity: low
   summary: Merging to main deploys to production.
+- id: risk-ci-coverage
+  severity: low
+  summary: CI runs only two e2e files; real-database criteria need specs that pnpm run test executes.
 next_action:
   kind: run_stage
-  target: sddl-spec
-  summary: Proposal approved by the user; run sddl-spec.
+  target: sddl-design
+  summary: Spec approved by the user; run sddl-design.
 created_at: '2026-12-27T13:12:57Z'
-updated_at: '2026-12-27T13:23:20Z'
+updated_at: '2026-12-27T13:34:19Z'
