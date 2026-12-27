@@ -1,0 +1,141 @@
+version: "0.1"
+project:
+  name: tabspot-backend
+  slug: tabspot-backend
+  root: .
+  package_root: sdd-lite
+  runtime_root: ./sdd-lite
+  stack:
+    languages:
+      - typescript
+    frameworks:
+      - nestjs
+      - prisma
+    runtime: node 22
+    package_manager: pnpm
+
+paths:
+  runtime_root: ./sdd-lite
+  project_context_path: ./sdd-lite/project-context.md
+  skill_catalog_path: ./sdd-lite/skill-catalog.md
+  artifact_root: ./sdd-lite/openspec
+  config_path: ./sdd-lite/openspec/config.yaml
+  changes_root: ./sdd-lite/openspec/changes
+  reviews_root: ./sdd-lite/openspec/reviews
+  archive_root: ./sdd-lite/openspec/archive
+  delivery_root: ./sdd-lite/openspec/delivery
+
+delivery:
+  base_branch: main
+  pr_suggest_min_commits: 3
+
+quality_commands:
+  install:
+    - pnpm install --frozen-lockfile
+    - pnpm run prisma:generate
+    - pnpm run db:migrate:deploy
+  test:
+    - pnpm run test
+    - pnpm run test:e2e
+    - pnpm run test:e2e:docs
+  build:
+    - pnpm run build
+  lint:
+    - pnpm run lint:check
+  typecheck:
+    - pnpm run typecheck
+  format:
+    - pnpm run format:check
+
+bootstrap:
+  status: created
+  strategy: shallow-high-signal
+  generated_at: "2026-12-27T13:07:19Z"
+  generated_by: sddl-init
+  last_validated_at: "2026-12-27T13:07:19Z"
+  refresh_recommended: false
+  refresh_reason_codes: []
+  observed_files:
+    manifests:
+      - package.json
+    lockfiles:
+      - pnpm-lock.yaml
+    docs:
+      - README.md
+      - docs/CONTRIBUTING.md
+      - docs/testing.md
+      - docs/modules.md
+      - docs/api-references.md
+    tool_configs:
+      - tsconfig.json
+      - eslint.config.mjs
+      - jest.config.ts
+      - test/jest-e2e.json
+      - .github/workflows/main.yml
+  observed_paths:
+    source_roots:
+      - src
+    test_roots:
+      - src
+      - test
+    config_roots:
+      - .
+      - prisma
+
+conventions:
+  persisted_language: en
+  persisted_artifacts_english_only: true
+  chat_language: es
+  chat_language_source: user_confirmed
+  asks_only_when_material: true
+  skill_catalog_generation: internal_helper
+
+ai_setups:
+  detected:
+    - claude_code
+  configured:
+    - claude_code
+  skills_installed:
+    - target: .claude/skills
+      method: copy
+      installed_at: "2026-12-27T13:07:19Z"
+      skills:
+        - sddl-init
+    - target: .claude/skills
+      method: symlink
+      installed_at: "2026-12-27T13:07:19Z"
+      skills:
+        - sddl-archive
+        - sddl-code-review
+        - sddl-deep-explorer
+        - sddl-delivery
+        - sddl-design
+        - sddl-executor
+        - sddl-judgment-day
+        - sddl-plan
+        - sddl-proposal
+        - sddl-qa-review
+        - sddl-spec
+  wrappers_injected:
+    - ai: claude_code
+      target_file: CLAUDE.md
+      injected_at: "2026-12-27T13:07:19Z"
+  agents_installed:
+    - target: .claude/agents
+      method: copy
+      installed_at: "2026-12-27T13:07:19Z"
+      profiles:
+        - sddl-light
+        - sddl-framer
+        - sddl-explorer
+        - sddl-architect
+        - sddl-sequencer
+        - sddl-executor
+        - sddl-reviewer
+        - sddl-qa
+
+metadata:
+  bootstrap_version: stage-1
+  package_mode: lite
+  planner_terminal_skill: sddl-plan
+  final_closure_skill: sddl-qa-review

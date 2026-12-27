@@ -114,11 +114,20 @@ Query params: `page` (1-indexed), `pageSize` (default 20, max 500 for admin).
 
 ### Artists
 
-| Method | Path             | Description                                               |
-|--------|------------------|-----------------------------------------------------------|
-| GET    | `/artists/all`   | All artists for select. Returns `[{ id, name, slug }]`    |
-| GET    | `/artists`       | Paginated artist list. Query: `cursor`, `limit`, `search` |
-| GET    | `/artists/:slug` | Artist detail with songs and published tab counts         |
+| Method | Path             | Description                                                     |
+|--------|------------------|-----------------------------------------------------------------|
+| GET    | `/artists/all`   | All artists for select. Returns `[{ id, name, slug }]`          |
+| GET    | `/artists`       | Paginated artist list. Query: `cursor`, `limit`, `search`       |
+| GET    | `/artists/:slug` | Artist detail with songs, published tab counts and preview tabs |
+
+**`GET /artists/:slug` preview tabs:** every item of `songs` has a `previewTabs` array.
+
+```json
+"previewTabs": [{ "id": "uuid", "tabType": "CHORDS", "instrument": "GUITAR" }]
+```
+
+It holds at most 2 published, non-deleted tabs of the song, ordered newest first (`createdAt` desc,
+then `id` desc), the same default order as `GET /songs/:slug`. It is `[]` when the song has none.
 
 ### Songs
 

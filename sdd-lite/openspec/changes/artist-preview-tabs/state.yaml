@@ -1,0 +1,238 @@
+version: '1'
+change_name: artist-preview-tabs
+objective: new-feature
+mode: lite
+complexity_assessment:
+  route: continue-lite
+  summary: Bounded additive change to one endpoint in one module; low risk.
+  confidence: high
+  recorded_at: '2026-12-27T13:12:57Z'
+lifecycle_status: completed
+current_stage: sddl-qa-review
+stages:
+  sddl-deep-explorer:
+    status: pending
+  sddl-proposal:
+    status: completed
+    completed_at: '2026-12-27T13:12:57Z'
+    last_updated_at: '2026-12-27T13:12:57Z'
+  sddl-spec:
+    status: completed
+    completed_at: '2026-12-27T13:25:07Z'
+    last_updated_at: '2026-12-27T13:25:07Z'
+  sddl-design:
+    status: completed
+    completed_at: '2026-12-27T13:36:55Z'
+    last_updated_at: '2026-12-27T13:36:55Z'
+  sddl-plan:
+    status: completed
+    completed_at: '2026-12-27T13:41:13Z'
+    last_updated_at: '2026-12-27T13:41:13Z'
+  sddl-executor:
+    status: completed
+    started_at: '2026-12-27T14:22:53Z'
+    completed_at: '2026-12-27T14:38:18Z'
+    last_updated_at: '2026-12-27T14:38:18Z'
+    notes: S1 and S2 completed and checks passed.
+  sddl-qa-review:
+    status: completed
+    completed_at: '2026-12-27T14:54:29Z'
+    last_updated_at: '2026-12-27T14:54:29Z'
+    notes: Final QA passed; AC-01 to AC-14.
+artifacts:
+  state: sdd-lite/openspec/changes/artist-preview-tabs/state.yaml
+  proposal: sdd-lite/openspec/changes/artist-preview-tabs/proposal.md
+  spec: sdd-lite/openspec/changes/artist-preview-tabs/spec.md
+  design: sdd-lite/openspec/changes/artist-preview-tabs/design.md
+  plan: sdd-lite/openspec/changes/artist-preview-tabs/plan.md
+  execution_log: sdd-lite/openspec/changes/artist-preview-tabs/execution-log.md
+  qa_report: sdd-lite/openspec/changes/artist-preview-tabs/qa-report.md
+  review_ledger: sdd-lite/openspec/changes/artist-preview-tabs/review-ledger.md
+checkpoints:
+- id: cp-scope-approval
+  type: scope_change
+  stage: orchestrator
+  summary: Scope of artist-preview-tabs approved by the user on 2026-12-27.
+  question: Approve the scope, ordering, contract and artifact versioning?
+  free_input_allowed: true
+  response:
+    selected_option_id: approve
+    responded_at: '2026-12-27'
+  created_at: '2026-12-27T13:12:57Z'
+  resolved_at: '2026-12-27T13:12:57Z'
+- id: cp-proposal-validation
+  type: phase_validation
+  stage: sddl-proposal
+  summary: 'proposal.md written and ready: add previewTabs (up to 2 published tabs per song) to the artist
+    endpoint. Next phase: sddl-spec.'
+  question: Approve the proposal and continue with sddl-spec?
+  options:
+  - id: approve
+    label: Approve and continue
+    description: Run sddl-spec.
+  - id: revise
+    label: Revise this phase
+    description: Update proposal.md.
+  - id: stop
+    label: Stop
+    description: Pause the change.
+  free_input_allowed: true
+  created_at: '2026-12-27T13:12:57Z'
+  response:
+    selected_option_id: approve
+    responded_at: '2026-12-27T13:23:20Z'
+  resolved_at: '2026-12-27T13:23:20Z'
+- id: cp-spec-validation
+  type: phase_validation
+  stage: sddl-spec
+  summary: 'spec.md written: firm scope and 14 acceptance criteria for previewTabs. Three technical questions
+    are left for design. Next phase: sddl-design.'
+  question: Approve the spec and continue with sddl-design?
+  options:
+  - id: approve
+    label: Approve and continue
+    description: Run sddl-design.
+    recommended: true
+  - id: revise
+    label: Revise this phase
+    description: Update spec.md.
+  - id: stop
+    label: Stop
+    description: Pause the change.
+  free_input_allowed: true
+  created_at: '2026-12-27T13:25:07Z'
+  response:
+    selected_option_id: approve
+    responded_at: '2026-12-27T13:34:19Z'
+  resolved_at: '2026-12-27T13:34:19Z'
+- id: cp-design-validation
+  type: phase_validation
+  stage: sddl-design
+  summary: 'design.md written: new SongRepository batch method, nested Prisma select with take 2, and
+    enums in the response schema. Next phase: sddl-plan.'
+  question: Approve the design and continue with sddl-plan?
+  options:
+  - id: approve
+    label: Approve and continue
+    description: Run sddl-plan.
+    recommended: true
+  - id: revise
+    label: Revise this phase
+    description: Update design.md, for example to choose another alternative.
+  - id: stop
+    label: Stop
+    description: Pause the change.
+  free_input_allowed: true
+  created_at: '2026-12-27T13:36:55Z'
+  response:
+    selected_option_id: approve
+    responded_at: '2026-12-27T13:40:17Z'
+  resolved_at: '2026-12-27T13:40:17Z'
+- id: cp-plan-validation
+  type: phase_validation
+  stage: sddl-plan
+  summary: 'plan.md written: 2 code stages (behavior with specs, then e2e and contract docs) followed
+    by final QA. Next: approval of stage S1.'
+  question: Approve the plan and continue to the S1 approval?
+  options:
+  - id: approve
+    label: Approve and continue
+    description: Ask for stage_approval of S1.
+    recommended: true
+  - id: revise
+    label: Revise this phase
+    description: Update plan.md.
+  - id: stop
+    label: Stop
+    description: Pause the change.
+  free_input_allowed: true
+  created_at: '2026-12-27T13:41:13Z'
+  response:
+    selected_option_id: approve
+    responded_at: '2026-12-27T14:21:02Z'
+  resolved_at: '2026-12-27T14:21:02Z'
+- id: cp-stage-s1-approval
+  type: stage_approval
+  stage: sddl-executor
+  summary: 'S1 approved by the user: repository method, service mapping, response schema and 2 spec files.
+    Touches code; full CI command list afterwards.'
+  question: Approve execution stage S1?
+  free_input_allowed: true
+  response:
+    selected_option_id: approve
+    responded_at: '2026-12-27T14:21:02Z'
+  created_at: '2026-12-27T14:21:02Z'
+  resolved_at: '2026-12-27T14:21:02Z'
+- id: cp-stage-s2-approval
+  type: stage_approval
+  stage: sddl-executor
+  summary: 'S2 approved by the user: e2e case, openapi.json and docs/api-references.md; full CI command
+    list afterwards. The user also chose to run the code review once, after S2, over the whole code diff.'
+  question: Approve execution stage S2?
+  free_input_allowed: true
+  response:
+    selected_option_id: approve
+    responded_at: '2026-12-27T14:36:16Z'
+  created_at: '2026-12-27T14:36:16Z'
+  resolved_at: '2026-12-27T14:36:16Z'
+decisions:
+- id: dec-order
+  checkpoint_id: cp-scope-approval
+  selected_option_id: created-at-desc
+  free_text: Order stays createdAt desc, id desc; not versionNumber.
+  rationale: Same default as the song endpoint; versionNumber is 1 for tabs created outside bulk import.
+  recorded_at: '2026-12-27T13:12:57Z'
+- id: dec-duplicate-labels
+  checkpoint_id: cp-scope-approval
+  selected_option_id: keep-contract
+  free_text: Contract stays even when both tabs share tabType and instrument.
+  rationale: The frontend numbers the buttons.
+  recorded_at: '2026-12-27T13:12:57Z'
+- id: dec-versioning
+  checkpoint_id: cp-scope-approval
+  selected_option_id: version-in-branch
+  free_text: sdd-lite installation and change artifacts are versioned in this branch, in commits separate
+    from code; artifacts are committed after the user approves each stage.
+  rationale: User decision.
+  recorded_at: '2026-12-27T13:12:57Z'
+open_risks:
+- id: risk-preview-transfer
+  severity: low
+  summary: The chosen nested read transfers every eligible tab (3 small columns) of the artist. Measured
+    at 23.1 ms for 6000 rows; raw SQL remains the alternative if artists grow far beyond that.
+- id: risk-slug-collision
+  severity: low
+  summary: 'Pre-existing and out of scope: artists sharing a song slug can make /songs/{slug} show another
+    song than previewTabs.'
+- id: risk-prod-deploy
+  severity: low
+  summary: Merging to main deploys to production.
+- id: risk-ci-coverage
+  severity: low
+  summary: CI runs only two e2e files; the design places every automated criterion in specs that CI runs.
+- id: risk-ci-not-run
+  severity: low
+  summary: Checks ran on local PostgreSQL 16 with Node 22; the GitHub workflow has not run.
+next_action:
+  kind: complete
+  summary: Final QA passed; commit the code once the user approves this QA, then offer sddl-delivery.
+created_at: '2026-12-27T13:12:57Z'
+updated_at: '2026-12-27T14:54:29Z'
+review_summary:
+  mode: 4r
+  verdict: pass
+  round: 0
+  counts:
+    confirmed: 0
+    suspect: 0
+    escalated: 0
+    info: 0
+  summary: Four lenses over the S1 and S2 code diff; no findings.
+  reported_at: '2026-12-27T14:40:31Z'
+  ledger_path: sdd-lite/openspec/changes/artist-preview-tabs/review-ledger.md
+qa_summary:
+  mode: final
+  verdict: pass
+  summary: AC-01 to AC-14 supported; 3 low non-blocking findings.
+  reported_at: '2026-12-27T14:54:29Z'
+  report_path: sdd-lite/openspec/changes/artist-preview-tabs/qa-report.md

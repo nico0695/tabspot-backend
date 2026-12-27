@@ -41,15 +41,20 @@ export class ArtistService {
     }
 
     const songs = await this.songRepository.listByArtist(artist.id);
-    const tabCounts = await this.songRepository.countPublishedTabsBatch(songs.map((s) => s.id));
+    const songIds = songs.map((s) => s.id);
+    const [tabCounts, previewTabs] = await Promise.all([
+      this.songRepository.countPublishedTabsBatch(songIds),
+      this.songRepository.listPreviewTabsBatch(songIds),
+    ]);
 
-    const songsWithTabCount = songs.map((s) => ({
+    const songSummaries = songs.map((s) => ({
       id: s.id,
       title: s.title,
       slug: s.slug,
       subtitle: s.subtitle,
       releaseYear: s.releaseYear,
       publishedTabCount: tabCounts.get(s.id) ?? 0,
+      previewTabs: previewTabs.get(s.id) ?? [],
     }));
 
     return {
@@ -57,7 +62,7 @@ export class ArtistService {
       name: artist.name,
       slug: artist.slug,
       sortName: artist.sortName,
-      songs: songsWithTabCount,
+      songs: songSummaries,
     };
   }
 }

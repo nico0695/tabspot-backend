@@ -3953,6 +3953,41 @@
                   "type": "integer",
                   "minimum": -9007199254740991,
                   "maximum": 9007199254740991
+                },
+                "previewTabs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "id": {
+                        "type": "string",
+                        "format": "uuid",
+                        "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                      },
+                      "tabType": {
+                        "type": "string",
+                        "enum": [
+                          "CHORDS",
+                          "TAB",
+                          "MIXED"
+                        ]
+                      },
+                      "instrument": {
+                        "type": "string",
+                        "enum": [
+                          "GUITAR",
+                          "BASS",
+                          "UKULELE",
+                          "PIANO"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "id",
+                      "tabType",
+                      "instrument"
+                    ]
+                  }
                 }
               },
               "required": [
@@ -3961,7 +3996,8 @@
                 "slug",
                 "subtitle",
                 "releaseYear",
-                "publishedTabCount"
+                "publishedTabCount",
+                "previewTabs"
               ]
             }
           }
