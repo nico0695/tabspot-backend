@@ -1,0 +1,108 @@
+version: '1'
+change_name: artist-preview-tabs
+objective: new-feature
+mode: lite
+complexity_assessment:
+  route: continue-lite
+  summary: Bounded additive change to one endpoint in one module; low risk.
+  confidence: high
+  recorded_at: '2026-12-27T13:12:57Z'
+lifecycle_status: planning
+current_stage: sddl-proposal
+stages:
+  sddl-deep-explorer:
+    status: pending
+  sddl-proposal:
+    status: completed
+    completed_at: '2026-12-27T13:12:57Z'
+    last_updated_at: '2026-12-27T13:12:57Z'
+  sddl-spec:
+    status: pending
+  sddl-design:
+    status: pending
+  sddl-plan:
+    status: pending
+  sddl-executor:
+    status: pending
+  sddl-qa-review:
+    status: pending
+artifacts:
+  state: sdd-lite/openspec/changes/artist-preview-tabs/state.yaml
+  proposal: sdd-lite/openspec/changes/artist-preview-tabs/proposal.md
+  spec: sdd-lite/openspec/changes/artist-preview-tabs/spec.md
+  design: sdd-lite/openspec/changes/artist-preview-tabs/design.md
+  plan: sdd-lite/openspec/changes/artist-preview-tabs/plan.md
+  execution_log: sdd-lite/openspec/changes/artist-preview-tabs/execution-log.md
+  qa_report: sdd-lite/openspec/changes/artist-preview-tabs/qa-report.md
+checkpoints:
+- id: cp-scope-approval
+  type: scope_change
+  stage: orchestrator
+  summary: Scope of artist-preview-tabs approved by the user on 2026-12-27.
+  question: Approve the scope, ordering, contract and artifact versioning?
+  free_input_allowed: true
+  response:
+    selected_option_id: approve
+    responded_at: '2026-12-27'
+  created_at: '2026-12-27T13:12:57Z'
+  resolved_at: '2026-12-27T13:12:57Z'
+- id: cp-proposal-validation
+  type: phase_validation
+  stage: sddl-proposal
+  summary: 'proposal.md written and ready: add previewTabs (up to 2 published tabs per song) to the artist
+    endpoint. Next phase: sddl-spec.'
+  question: Approve the proposal and continue with sddl-spec?
+  options:
+  - id: approve
+    label: Approve and continue
+    description: Run sddl-spec.
+  - id: revise
+    label: Revise this phase
+    description: Update proposal.md.
+  - id: stop
+    label: Stop
+    description: Pause the change.
+  free_input_allowed: true
+  created_at: '2026-12-27T13:12:57Z'
+  response:
+    selected_option_id: approve
+    responded_at: '2026-12-27T13:23:20Z'
+  resolved_at: '2026-12-27T13:23:20Z'
+decisions:
+- id: dec-order
+  checkpoint_id: cp-scope-approval
+  selected_option_id: created-at-desc
+  free_text: Order stays createdAt desc, id desc; not versionNumber.
+  rationale: Same default as the song endpoint; versionNumber is 1 for tabs created outside bulk import.
+  recorded_at: '2026-12-27T13:12:57Z'
+- id: dec-duplicate-labels
+  checkpoint_id: cp-scope-approval
+  selected_option_id: keep-contract
+  free_text: Contract stays even when both tabs share tabType and instrument.
+  rationale: The frontend numbers the buttons.
+  recorded_at: '2026-12-27T13:12:57Z'
+- id: dec-versioning
+  checkpoint_id: cp-scope-approval
+  selected_option_id: version-in-branch
+  free_text: sdd-lite installation and change artifacts are versioned in this branch, in commits separate
+    from code; artifacts are committed after the user approves each stage.
+  rationale: User decision.
+  recorded_at: '2026-12-27T13:12:57Z'
+open_risks:
+- id: risk-preview-transfer
+  severity: medium
+  summary: A nested read with take 2 is limited in memory by Prisma 7.7, so it transfers every published
+    tab (small columns) of the artist; design chooses the query strategy.
+- id: risk-slug-collision
+  severity: low
+  summary: 'Pre-existing and out of scope: artists sharing a song slug can make /songs/{slug} show another
+    song than previewTabs.'
+- id: risk-prod-deploy
+  severity: low
+  summary: Merging to main deploys to production.
+next_action:
+  kind: run_stage
+  target: sddl-spec
+  summary: Proposal approved by the user; run sddl-spec.
+created_at: '2026-12-27T13:12:57Z'
+updated_at: '2026-12-27T13:23:20Z'

@@ -97,8 +97,8 @@ Copy only the relevant bullets from this section into delegated prompts.
 - Services depend on repositories (or `I*` ports in `tabs`); only repositories touch Prisma. DTOs are Zod schemas wrapped with `createZodDto`.
 - Explicit return types everywhere, no `any`, no floating promises; Prettier 100 cols, single quotes.
 - Soft delete is an extension on top-level operations only: nested relation reads and `groupBy` must filter `deletedAt: null` explicitly.
-- Unit specs live in `__tests__/` and mock repositories/Prisma; real-database behavior is covered by supertest e2e specs in `test/`.
-- CI runs only `test/app.e2e-spec.ts` and `test/swagger.e2e-spec.ts` as e2e. Commits follow Conventional Commits. Never commit `CLAUDE.md`, `sdd-lite/` or `.claude/`.
+- Specs live in `__tests__/`: services mock repositories; repository specs such as `song.repository.spec.ts` run against the real test database. HTTP behavior is covered by supertest e2e specs in `test/`.
+- CI runs only `test/app.e2e-spec.ts` and `test/swagger.e2e-spec.ts` as e2e. Commits follow Conventional Commits. `sdd-lite/` and its generated `.claude/` files are versioned, in commits separate from code; other `.claude/` files stay ignored.
 
 ### risk_zones
 

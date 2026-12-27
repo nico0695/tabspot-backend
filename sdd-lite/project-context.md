@@ -56,7 +56,7 @@ Build must run before the tests: Jest maps the Prisma client to `dist/generated/
 |---|---|---|
 | naming and file placement | kebab-case, standard suffixes, `src/modules/<feature>/` | `docs/CONTRIBUTING.md` |
 | layering / architectural pattern | controller -> service -> repository; port + adapter in `tabs` | `artist.service.ts`, `tab-repository.port.ts` |
-| testing style | co-located `__tests__` with mocked repositories; supertest e2e | `artist.service.spec.ts`, `test/app.e2e-spec.ts` |
+| testing style | co-located `__tests__`; mocked repositories in services, real database in repository specs; supertest e2e | `artist.service.spec.ts`, `song.repository.spec.ts`, `test/app.e2e-spec.ts` |
 | error handling | Nest exceptions with `code` and `message` payload | `artist.service.ts` |
 
 sdd-lite conventions (fixed, not project-specific):
