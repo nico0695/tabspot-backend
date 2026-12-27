@@ -42,6 +42,8 @@ export interface ListCursorResult {
 
 export type PreviewTab = Pick<Tab, 'id' | 'tabType' | 'instrument'>;
 
+const PREVIEW_TABS_LIMIT = 2;
+
 @Injectable()
 export class SongRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -251,7 +253,7 @@ export class SongRepository {
           // The soft-delete extension does not filter nested reads.
           where: { status: TabStatus.PUBLISHED, deletedAt: null },
           orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
-          take: 2,
+          take: PREVIEW_TABS_LIMIT,
           select: { id: true, tabType: true, instrument: true },
         },
       },

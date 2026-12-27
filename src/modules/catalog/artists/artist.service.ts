@@ -47,7 +47,7 @@ export class ArtistService {
       this.songRepository.listPreviewTabsBatch(songIds),
     ]);
 
-    const songsWithTabCount = songs.map((s) => ({
+    const songSummaries = songs.map((s) => ({
       id: s.id,
       title: s.title,
       slug: s.slug,
@@ -62,7 +62,7 @@ export class ArtistService {
       name: artist.name,
       slug: artist.slug,
       sortName: artist.sortName,
-      songs: songsWithTabCount,
+      songs: songSummaries,
     };
   }
 }
