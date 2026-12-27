@@ -18,6 +18,7 @@ jest.mock(
 import * as fs from 'fs';
 import * as path from 'path';
 import { BadRequestException } from '@nestjs/common';
+import type { Instrument, TabStatus, TabType } from '@src/generated/prisma/client';
 import { PrismaService } from '@src/prisma/prisma.service';
 import { SongRepository } from '../song.repository';
 
@@ -71,10 +72,47 @@ async function createSong(
   artistId: string,
   slug: string,
   title: string,
-): Promise<void> {
+): Promise<string> {
   const delegate = (prisma as unknown as Record<string, PrismaSongDelegate>)['song'];
-  await delegate.create({
+  const created = await delegate.create({
     data: { artistId, slug, title },
+  });
+  return created.id;
+}
+
+const AUTHOR_ID = '00000000-0000-4000-8000-0000000000f1';
+
+function tabId(suffix: string): string {
+  return `00000000-0000-4000-8000-0000000000${suffix}`;
+}
+
+interface SeededTab {
+  id: string;
+  songId: string;
+  day: number;
+  tabType?: TabType;
+  instrument?: Instrument;
+  status?: TabStatus;
+  deleted?: boolean;
+}
+
+async function createTab(prisma: PrismaService, tab: SeededTab): Promise<void> {
+  const date = new Date(Date.UTC(2026, 0, tab.day));
+  const status = tab.status ?? 'PUBLISHED';
+  await prisma.tab.create({
+    data: {
+      id: tab.id,
+      songId: tab.songId,
+      authorUserId: AUTHOR_ID,
+      content: '[C]la',
+      tabType: tab.tabType ?? 'CHORDS',
+      instrument: tab.instrument ?? 'GUITAR',
+      difficulty: 'BEGINNER',
+      status,
+      publishedAt: status === 'PUBLISHED' ? date : null,
+      createdAt: date,
+      deletedAt: tab.deleted === true ? date : null,
+    },
   });
 }
 
@@ -271,5 +309,126 @@ describe('SongRepository (integration)', () => {
     expect(result.items).toHaveLength(1);
     expect(result.items[0].title).toBe('Hey Jude');
     expect(result.items[0].artistId).toBe(beatles.id);
+  });
+
+  describe('listPreviewTabsBatch', () => {
+    let songId: string;
+    let otherSongId: string;
+
+    beforeEach(async (): Promise<void> => {
+      await prisma.user.create({
+        data: {
+          id: AUTHOR_ID,
+          supabaseAuthId: AUTHOR_ID,
+          email: 'preview-tabs-author@example.com',
+        },
+      });
+      const artist = await createArtist(prisma, 'the-beatles');
+      songId = await createSong(prisma, artist.id, 'hey-jude', 'Hey Jude');
+      otherSongId = await createSong(prisma, artist.id, 'let-it-be', 'Let It Be');
+    });
+
+    // Tabs restrict user deletion, and prisma.tab.deleteMany would only soft-delete them.
+    afterEach(async (): Promise<void> => {
+      await prisma.$executeRaw`DELETE FROM "tabs" WHERE "author_user_id" = ${AUTHOR_ID}::uuid`;
+      await prisma.user.deleteMany({ where: { id: AUTHOR_ID } });
+    });
+
+    it('returns an empty map for an empty id list without querying', async (): Promise<void> => {
+      const disconnected = new SongRepository({} as unknown as PrismaService);
+
+      await expect(disconnected.listPreviewTabsBatch([])).resolves.toEqual(new Map());
+    });
+
+    it('returns [] for a song without eligible tabs', async (): Promise<void> => {
+      await createTab(prisma, { id: tabId('01'), songId, day: 1, status: 'DRAFT' });
+      await createTab(prisma, { id: tabId('02'), songId, day: 2, deleted: true });
+
+      const result = await repository.listPreviewTabsBatch([songId, otherSongId]);
+
+      expect(result.get(songId)).toEqual([]);
+      expect(result.get(otherSongId)).toEqual([]);
+    });
+
+    it('returns all tabs of a song with 1 or 2, newest first, with their stored values', async (): Promise<void> => {
+      await createTab(prisma, {
+        id: tabId('01'),
+        songId,
+        day: 1,
+        tabType: 'TAB',
+        instrument: 'BASS',
+      });
+      await createTab(prisma, {
+        id: tabId('02'),
+        songId: otherSongId,
+        day: 1,
+        tabType: 'MIXED',
+        instrument: 'UKULELE',
+      });
+      await createTab(prisma, {
+        id: tabId('03'),
+        songId: otherSongId,
+        day: 2,
+        tabType: 'CHORDS',
+        instrument: 'PIANO',
+      });
+
+      const result = await repository.listPreviewTabsBatch([songId, otherSongId]);
+
+      expect(result.get(songId)).toEqual([{ id: tabId('01'), tabType: 'TAB', instrument: 'BASS' }]);
+      expect(result.get(otherSongId)).toEqual([
+        { id: tabId('03'), tabType: 'CHORDS', instrument: 'PIANO' },
+        { id: tabId('02'), tabType: 'MIXED', instrument: 'UKULELE' },
+      ]);
+    });
+
+    it('returns only the 2 newest by createdAt, whatever the insertion and id order', async (): Promise<void> => {
+      await createTab(prisma, { id: tabId('04'), songId, day: 2 });
+      await createTab(prisma, { id: tabId('03'), songId, day: 1 });
+      await createTab(prisma, { id: tabId('01'), songId, day: 4 });
+      await createTab(prisma, { id: tabId('02'), songId, day: 3 });
+
+      const result = await repository.listPreviewTabsBatch([songId]);
+
+      expect(result.get(songId)?.map((t) => t.id)).toEqual([tabId('01'), tabId('02')]);
+    });
+
+    it('skips unpublished and soft-deleted tabs before applying the limit', async (): Promise<void> => {
+      await createTab(prisma, { id: tabId('01'), songId, day: 1 });
+      await createTab(prisma, { id: tabId('02'), songId, day: 2 });
+      await createTab(prisma, { id: tabId('03'), songId, day: 3, status: 'DRAFT' });
+      await createTab(prisma, { id: tabId('04'), songId, day: 4, status: 'PENDING' });
+      await createTab(prisma, { id: tabId('05'), songId, day: 5, status: 'REJECTED' });
+      await createTab(prisma, { id: tabId('06'), songId, day: 6, deleted: true });
+
+      const result = await repository.listPreviewTabsBatch([songId]);
+
+      expect(result.get(songId)?.map((t) => t.id)).toEqual([tabId('02'), tabId('01')]);
+    });
+
+    it('breaks createdAt ties by id descending, including for the tab left out', async (): Promise<void> => {
+      await createTab(prisma, { id: tabId('a1'), songId, day: 1 });
+      await createTab(prisma, { id: tabId('a3'), songId, day: 1 });
+      await createTab(prisma, { id: tabId('a2'), songId, day: 1 });
+
+      const result = await repository.listPreviewTabsBatch([songId]);
+
+      expect(result.get(songId)?.map((t) => t.id)).toEqual([tabId('a3'), tabId('a2')]);
+    });
+
+    it('keeps each song to its own tabs, with its own limit of 2', async (): Promise<void> => {
+      await createTab(prisma, { id: tabId('a1'), songId, day: 1 });
+      await createTab(prisma, { id: tabId('b1'), songId: otherSongId, day: 2 });
+      await createTab(prisma, { id: tabId('a2'), songId, day: 3 });
+      await createTab(prisma, { id: tabId('b2'), songId: otherSongId, day: 4 });
+      await createTab(prisma, { id: tabId('a3'), songId, day: 5 });
+      await createTab(prisma, { id: tabId('b3'), songId: otherSongId, day: 6 });
+
+      const result = await repository.listPreviewTabsBatch([songId, otherSongId]);
+
+      expect(result.size).toBe(2);
+      expect(result.get(songId)?.map((t) => t.id)).toEqual([tabId('a3'), tabId('a2')]);
+      expect(result.get(otherSongId)?.map((t) => t.id)).toEqual([tabId('b3'), tabId('b2')]);
+    });
   });
 });

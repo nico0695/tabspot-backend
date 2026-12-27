@@ -22,6 +22,7 @@ describe('ArtistService', () => {
       listByArtist: jest.fn(),
       countPublishedTabs: jest.fn(),
       countPublishedTabsBatch: jest.fn(),
+      listPreviewTabsBatch: jest.fn().mockResolvedValue(new Map()),
     } as unknown as jest.Mocked<SongRepository>;
 
     service = new ArtistService(artistRepo, songRepo);
@@ -262,6 +263,63 @@ describe('ArtistService', () => {
       const result = await service.getArtistBySlug('new-artist');
 
       expect(result.songs[0].publishedTabCount).toBe(0);
+    });
+
+    it('adds to each song its own preview tabs, and [] to a song without any', async (): Promise<void> => {
+      const artist = makeArtist({ id: 'a1', slug: 'the-beatles' });
+      const songs = [
+        makeSong({ id: 's1', artistId: 'a1', title: 'Hey Jude', slug: 'hey-jude' }),
+        makeSong({ id: 's2', artistId: 'a1', title: 'Let It Be', slug: 'let-it-be' }),
+      ].map((song) => ({
+        ...song,
+        artist: { id: 'a1', name: 'The Beatles', slug: 'the-beatles' },
+        songGenres: [],
+      }));
+
+      artistRepo.findBySlug.mockResolvedValue(artist);
+      songRepo.listByArtist.mockResolvedValue(songs);
+      songRepo.countPublishedTabsBatch.mockResolvedValue(new Map([['s1', 3]]));
+      songRepo.listPreviewTabsBatch.mockResolvedValue(
+        new Map([
+          [
+            's1',
+            [
+              { id: 't2', tabType: 'CHORDS', instrument: 'GUITAR' },
+              { id: 't1', tabType: 'TAB', instrument: 'BASS' },
+            ],
+          ],
+        ]),
+      );
+
+      const result = await service.getArtistBySlug('the-beatles');
+
+      expect(result.songs).toEqual([
+        {
+          id: 's1',
+          title: 'Hey Jude',
+          slug: 'hey-jude',
+          subtitle: songs[0].subtitle,
+          releaseYear: songs[0].releaseYear,
+          publishedTabCount: 3,
+          previewTabs: [
+            { id: 't2', tabType: 'CHORDS', instrument: 'GUITAR' },
+            { id: 't1', tabType: 'TAB', instrument: 'BASS' },
+          ],
+        },
+        {
+          id: 's2',
+          title: 'Let It Be',
+          slug: 'let-it-be',
+          subtitle: songs[1].subtitle,
+          releaseYear: songs[1].releaseYear,
+          publishedTabCount: 0,
+          previewTabs: [],
+        },
+      ]);
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(songRepo.listPreviewTabsBatch).toHaveBeenCalledTimes(1);
+      // eslint-disable-next-line @typescript-eslint/unbound-method
+      expect(songRepo.listPreviewTabsBatch).toHaveBeenCalledWith(['s1', 's2']);
     });
   });
 });

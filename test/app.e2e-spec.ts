@@ -13,7 +13,7 @@ import {
   E2E_ADMIN_TOKEN,
   E2E_USER_TOKEN,
 } from './support/e2e-auth';
-import { resetE2eDatabase, seedE2eDatabase } from './support/e2e-db';
+import { E2E_USER_ID, resetE2eDatabase, seedE2eDatabase } from './support/e2e-db';
 
 interface HealthResponse {
   status: string;
@@ -90,6 +90,24 @@ interface ListPublishedTabsResponse {
   pageInfo: {
     nextCursor: string | null;
     hasMore: boolean;
+  };
+}
+
+interface ArtistDetailResponse {
+  songs: Array<{
+    id: string;
+    title: string;
+    slug: string;
+    subtitle: string | null;
+    releaseYear: number | null;
+    publishedTabCount: number;
+    previewTabs: Array<{ id: string; tabType: string; instrument: string }>;
+  }>;
+}
+
+interface SongDetailResponse {
+  tabs: {
+    data: Array<{ id: string }>;
   };
 }
 
@@ -313,6 +331,113 @@ describe('App (e2e)', () => {
     expect(deletedDetail.deletedAt).not.toBeNull();
 
     await request(app.getHttpServer()).get(`/api/v1/tabs/${createdTab.id}`).expect(404);
+  });
+
+  it('returns as previewTabs the first 2 tabs of each song detail', async (): Promise<void> => {
+    const artistId = '30000000-0000-4000-8000-000000000101';
+    const tabbedSongId = '30000000-0000-4000-8000-000000000301';
+    const untabbedSongId = '30000000-0000-4000-8000-000000000302';
+    const newestTabId = '30000000-0000-4000-8000-0000000000a1';
+    // The last two share createdAt at the limit: only the higher id is part of the preview.
+    const tiedOutTabId = '30000000-0000-4000-8000-0000000000b1';
+    const tiedInTabId = '30000000-0000-4000-8000-0000000000b2';
+    const tab = {
+      songId: tabbedSongId,
+      authorUserId: E2E_USER_ID,
+      content: '[C]Preview',
+      difficulty: 'BEGINNER',
+      status: 'PUBLISHED',
+      publishedAt: new Date('2026-01-05T00:00:00.000Z'),
+    } as const;
+    const tiedDate = new Date('2026-01-02T00:00:00.000Z');
+    const ineligibleDate = new Date('2026-01-04T00:00:00.000Z');
+
+    await prisma.artist.create({
+      data: { id: artistId, name: 'E2E Preview Artist', slug: 'e2e-preview-artist' },
+    });
+    await prisma.song.createMany({
+      data: [
+        { id: tabbedSongId, artistId, title: 'Preview A', slug: 'e2e-preview-tabbed' },
+        { id: untabbedSongId, artistId, title: 'Preview B', slug: 'e2e-preview-untabbed' },
+      ],
+    });
+    await prisma.tab.createMany({
+      data: [
+        {
+          ...tab,
+          id: '30000000-0000-4000-8000-0000000000c1',
+          tabType: 'CHORDS',
+          instrument: 'GUITAR',
+          createdAt: new Date('2026-01-01T00:00:00.000Z'),
+        },
+        { ...tab, id: tiedOutTabId, tabType: 'CHORDS', instrument: 'PIANO', createdAt: tiedDate },
+        { ...tab, id: tiedInTabId, tabType: 'MIXED', instrument: 'UKULELE', createdAt: tiedDate },
+        {
+          ...tab,
+          id: newestTabId,
+          tabType: 'TAB',
+          instrument: 'BASS',
+          createdAt: new Date('2026-01-03T00:00:00.000Z'),
+        },
+        {
+          ...tab,
+          id: '30000000-0000-4000-8000-0000000000d1',
+          tabType: 'CHORDS',
+          instrument: 'GUITAR',
+          status: 'DRAFT',
+          publishedAt: null,
+          createdAt: ineligibleDate,
+        },
+        {
+          ...tab,
+          id: '30000000-0000-4000-8000-0000000000d2',
+          tabType: 'CHORDS',
+          instrument: 'GUITAR',
+          createdAt: ineligibleDate,
+          deletedAt: ineligibleDate,
+        },
+      ],
+    });
+
+    const artistRes = await request(app.getHttpServer())
+      .get('/api/v1/artists/e2e-preview-artist')
+      .expect(200);
+    const artist = artistRes.body as ArtistDetailResponse;
+
+    expect(artist.songs).toEqual([
+      {
+        id: tabbedSongId,
+        title: 'Preview A',
+        slug: 'e2e-preview-tabbed',
+        subtitle: null,
+        releaseYear: null,
+        publishedTabCount: 4,
+        previewTabs: [
+          { id: newestTabId, tabType: 'TAB', instrument: 'BASS' },
+          { id: tiedInTabId, tabType: 'MIXED', instrument: 'UKULELE' },
+        ],
+      },
+      {
+        id: untabbedSongId,
+        title: 'Preview B',
+        slug: 'e2e-preview-untabbed',
+        subtitle: null,
+        releaseYear: null,
+        publishedTabCount: 0,
+        previewTabs: [],
+      },
+    ]);
+
+    for (const song of artist.songs) {
+      const songRes = await request(app.getHttpServer())
+        .get(`/api/v1/songs/${song.slug}`)
+        .expect(200);
+      const detail = songRes.body as SongDetailResponse;
+
+      expect(song.previewTabs.map(({ id }) => id)).toEqual(
+        detail.tabs.data.slice(0, 2).map(({ id }) => id),
+      );
+    }
   });
 
   afterAll(async (): Promise<void> => {

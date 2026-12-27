@@ -41,7 +41,11 @@ export class ArtistService {
     }
 
     const songs = await this.songRepository.listByArtist(artist.id);
-    const tabCounts = await this.songRepository.countPublishedTabsBatch(songs.map((s) => s.id));
+    const songIds = songs.map((s) => s.id);
+    const [tabCounts, previewTabs] = await Promise.all([
+      this.songRepository.countPublishedTabsBatch(songIds),
+      this.songRepository.listPreviewTabsBatch(songIds),
+    ]);
 
     const songsWithTabCount = songs.map((s) => ({
       id: s.id,
@@ -50,6 +54,7 @@ export class ArtistService {
       subtitle: s.subtitle,
       releaseYear: s.releaseYear,
       publishedTabCount: tabCounts.get(s.id) ?? 0,
+      previewTabs: previewTabs.get(s.id) ?? [],
     }));
 
     return {

@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { Instrument, TabType } from '@src/generated/prisma/client';
+
 const ArtistSongSummarySchema = z.object({
   id: z.string().uuid(),
   title: z.string(),
@@ -7,6 +9,13 @@ const ArtistSongSummarySchema = z.object({
   subtitle: z.string().nullable(),
   releaseYear: z.number().int().nullable(),
   publishedTabCount: z.number().int(),
+  previewTabs: z.array(
+    z.object({
+      id: z.string().uuid(),
+      tabType: z.nativeEnum(TabType),
+      instrument: z.nativeEnum(Instrument),
+    }),
+  ),
 });
 
 export const ArtistDetailResponseSchema = z.object({

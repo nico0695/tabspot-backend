@@ -1,7 +1,7 @@
 import { Injectable } from '@nestjs/common';
 
 import { encodeCursor, decodeCursor } from '@common/utils/cursor';
-import type { Song } from '@src/generated/prisma/client';
+import type { Song, Tab } from '@src/generated/prisma/client';
 import { TabStatus } from '@src/generated/prisma/client';
 import type { SongOrderByWithRelationInput, SongWhereInput } from '@src/generated/prisma/models';
 import { PrismaService } from '@src/prisma/prisma.service';
@@ -39,6 +39,8 @@ export interface ListCursorResult {
   nextCursor: string | null;
   hasMore: boolean;
 }
+
+export type PreviewTab = Pick<Tab, 'id' | 'tabType' | 'instrument'>;
 
 @Injectable()
 export class SongRepository {
@@ -236,5 +238,25 @@ export class SongRepository {
       map.set(g.songId, g._count.id);
     }
     return map;
+  }
+
+  async listPreviewTabsBatch(songIds: string[]): Promise<Map<string, PreviewTab[]>> {
+    if (songIds.length === 0) return new Map();
+
+    const songs = await this.prisma.song.findMany({
+      where: { id: { in: songIds } },
+      select: {
+        id: true,
+        tabs: {
+          // The soft-delete extension does not filter nested reads.
+          where: { status: TabStatus.PUBLISHED, deletedAt: null },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+          take: 2,
+          select: { id: true, tabType: true, instrument: true },
+        },
+      },
+    });
+
+    return new Map(songs.map((s) => [s.id, s.tabs]));
   }
 }
